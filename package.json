@@ -1,0 +1,25 @@
+{
+  "name": "air-motion",
+  "version": "0.1.0",
+  "description": "A webcam-controlled 3D physics playground",
+  "scripts": {
+    "dev": "node prepare.js && vite",
+    "build": "node prepare.js && vite build && node pack.js",
+    "offline": "npm run build && node pack.js --offline",
+    "test": "npm run offline && node test.mjs",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "cannon-es": "^0.20.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "repository": "github:hyuma7/air-motion"
+}

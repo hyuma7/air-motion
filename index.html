@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AirMotion · Spatial Playground</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main></main>
+    <header>
+      <strong
+        ><svg viewBox="0 0 38 32">
+          <path
+            d="M3 27L16 5Q19 0 22 5L35 27M13 27L20 15L27 27"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+            fill="none"
+          /></svg
+        >AirMotion</strong
+      ><span class="sub">Spatial Playground</span
+      ><button id="cam"><i></i> カメラを開始</button>
+    </header>
+    <section>
+      <small id="status">POINTER MODE</small>
+      <h1>Zero Gravity</h1>
+      <p id="help">ドラッグでつかむ · 離して投げる</p>
+      <video muted playsinline hidden></video>
+    </section>
+    <aside>
+      <small>CONTROL DECK</small>
+      <h3 id="selected"></h3>
+      <div id="colors"></div>
+      <hr />
+      <button data-c="duplicate">複製 <kbd>D</kbd></button
+      ><button data-c="delete">削除 <kbd>X</kbd></button
+      ><button data-c="gravity" id="gravity">重力 OFF <kbd>G</kbd></button
+      ><button data-c="reset">リセット <kbd>R</kbd></button>
+      <hr />
+      <small>COMMANDS</small>
+      <p>
+        spawn sphere 3<br />spawn cube / ring<br />color mint / lilac / coral<br />gravity
+        on / off<br />duplicate · delete · reset
+      </p>
+      <form>
+        <span>›</span
+        ><input
+          placeholder="コマンドを入力"
+          aria-label="Command"
+          autocomplete="off"
+        />
+      </form>
+      <output></output>
+    </aside>
+    <footer>
+      <button data-c="spawn cube"><b>◇</b> Cube <kbd>1</kbd></button
+      ><button data-c="spawn sphere"><b>●</b> Sphere <kbd>2</kbd></button
+      ><button data-c="spawn ring"><b>◎</b> Ring <kbd>3</kbd></button>
+    </footer>
+    <div id="cursor" hidden></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
