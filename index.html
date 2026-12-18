@@ -31,7 +31,8 @@
             fill="none"
           /></svg
         >AirMotion</strong
-      ><span class="sub">Spatial Playground</span><button id="vr">VRで入る</button
+      ><span class="sub">Spatial Playground</span
+      ><button id="vr">VRで入る</button
       ><button id="cam"><i></i> カメラを開始</button>
     </header>
     <section>
@@ -39,6 +40,9 @@
       <h1>Zero Gravity</h1>
       <p id="help">ドラッグでつかむ · 離して投げる</p>
       <video muted playsinline hidden></video>
+      <div id="depth" hidden>
+        奥 <meter aria-label="奥行き" min="-3" max="3" value="0"></meter> 手前
+      </div>
     </section>
     <aside>
       <small>CONTROL DECK</small>

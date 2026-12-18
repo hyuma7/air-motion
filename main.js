@@ -1,3 +1,4 @@
+import { depthDrag, depthLimit, palmScale } from "./depth.js";
 import { installVR } from "./vr.js";
 import * as T from "three";
 import * as C from "cannon-es";
@@ -10,8 +11,8 @@ const $ = (s) => document.querySelector(s),
   renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
 area.append(renderer.domElement);
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-const camera = new T.OrthographicCamera(-6, 6, 5, -5, 0.1, 80);
-camera.position.set(0, 4, 20);
+const camera = new T.PerspectiveCamera(32, 1, 0.1, 80);
+camera.position.set(0, 3.6, 18);
 camera.lookAt(0, 0, 0);
 scene.environment = new T.PMREMGenerator(renderer).fromScene(
   new RoomEnvironment(),
@@ -21,8 +22,8 @@ scene.environmentIntensity = 0.83;
 const sun = new T.DirectionalLight(0xc4edff, 2.3);
 sun.position.set(-4, 7, -5);
 scene.add(sun);
-const grid = new T.GridHelper(20, 20, 0x749ec5, 0x749ec5);
-grid.position.set(0, -3.4, -7);
+const grid = new T.GridHelper(30, 30, 0x749ec5, 0x749ec5);
+grid.position.set(0, -3.4, -10);
 grid.material.transparent = true;
 grid.material.opacity = 0.25;
 scene.add(grid);
@@ -41,6 +42,7 @@ scene.add(
     stars,
     new T.PointsMaterial({
       size: 1.6,
+      sizeAttenuation: false,
       color: 0x9ac5ee,
       transparent: true,
       opacity: 0.44,
@@ -74,18 +76,33 @@ function resize() {
   const w = area.clientWidth,
     h = area.clientHeight;
   width = Math.max(5.4, (w / h) * 5);
-  camera.right = width;
-  camera.left = -width;
-  camera.top = (width * h) / w;
-  camera.bottom = -camera.top;
+  camera.aspect = w / h;
+  camera.fov = T.MathUtils.radToDeg(
+    2 * Math.atan(width / camera.aspect / camera.position.length()),
+  );
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
+  // Align side walls with the perspective frustum to keep throws in view.
+  for (const [i, sign] of [
+    [0, 1],
+    [1, -1],
+  ]) {
+    const slope = width / camera.position.lengthSq();
+    walls[i].quaternion.setFromVectors(
+      new C.Vec3(0, 0, 1),
+      new C.Vec3(
+        sign,
+        -camera.position.y * slope,
+        -camera.position.z * slope,
+      ).unit(),
+    );
+  }
   walls[0].position.x = -width;
   walls[1].position.x = width;
   walls[2].position.y = -3.4;
   walls[3].position.y = 3.4;
-  walls[4].position.z = -2;
-  walls[5].position.z = 2;
+  walls[4].position.z = -depthLimit - 1.5;
+  walls[5].position.z = depthLimit + 1.5;
   walls.forEach((w) => (w.aabbNeedsUpdate = true));
 }
 onresize = resize;
@@ -264,7 +281,9 @@ onkeydown = (e) => {
 };
 const ray = new T.Raycaster(),
   plane = new T.Plane(new T.Vector3(0, 0, 1), 0);
-function point(x, y) {
+let depthAt;
+function point(x, y, z) {
+  plane.constant = -z;
   ray.setFromCamera(
     new T.Vector2(
       (2 * x) / area.clientWidth - 1,
@@ -276,31 +295,38 @@ function point(x, y) {
 }
 function grab(x, y, mode) {
   if (held) return;
-  const p = point(x, y),
-    hit = ray.intersectObjects(objects.map((o) => o.mesh))[0];
+  point(x, y, 0);
+  const hit = ray.intersectObjects(objects.map((o) => o.mesh))[0];
   const o =
     objects.find((o) => o.mesh === hit?.object) ||
     objects.find(
-      (o) => o.type === "ring" && p.distanceTo(o.mesh.position) < 1.25,
+      (o) =>
+        o.type === "ring" &&
+        point(x, y, o.mesh.position.z).distanceTo(o.mesh.position) < 1.25,
     );
   if (!o) return;
   choose(o);
   held = o;
   source = mode;
-  offset = o.mesh.position.clone().sub(p);
+  offset = o.mesh.position.clone().sub(point(x, y, o.mesh.position.z));
+  offset.z = 0;
+  if (mode === "hand") depthAt = depthDrag(o.body.position.z);
   velocity.setScalar(0);
   prevTime = performance.now();
   o.body.type = C.Body.KINEMATIC;
   o.body.velocity.setZero();
   o.body.angularVelocity.setZero();
 }
-function move(x, y) {
-  const p = point(x, y)
-    .add(offset)
-    .clamp(
-      new T.Vector3(-width + 1.3, -2.1, -0.6),
-      new T.Vector3(width - 1.3, 2.1, 0.6),
-    );
+function move(x, y, z = held.body.position.z) {
+  const p = point(x, y, z).add(offset);
+  p.z = z;
+  p.y = T.MathUtils.clamp(p.y, -2.1, 2.1);
+  const visible =
+    width *
+    (1 -
+      camera.position.dot(new T.Vector3(0, p.y, z)) /
+        camera.position.lengthSq());
+  p.x = T.MathUtils.clamp(p.x, 1.3 - visible, visible - 1.3);
   const now = performance.now();
   velocity
     .lerp(
@@ -322,6 +348,8 @@ function release(toss = true) {
     held.body.velocity.copy(velocity);
     held.body.angularVelocity.set(-velocity.y * 0.4, velocity.x * 0.4, 0);
   }
+  depthAt = null;
+  $("#depth").hidden = true;
   held = null;
   source = null;
 }
@@ -417,7 +445,7 @@ cam.onclick = async () => {
     await video.play();
     video.hidden = false;
     cam.textContent = "カメラを停止";
-    $("#help").textContent = "親指と人差し指でつまむ · 離して投げる";
+    $("#help").textContent = "つまんで前後に動かす · 離して投げる";
   } catch (e) {
     fail(e);
   } finally {
@@ -457,8 +485,12 @@ function track(now) {
   cursor.classList.toggle("closed", next);
   if (next && !pinch) grab(pos.x, pos.y, "hand");
   if (source === "hand") {
-    if (next) move(pos.x, pos.y);
-    else release();
+    if (next) {
+      const z = depthAt(palmScale(l, video.videoWidth, video.videoHeight), now);
+      move(pos.x, pos.y, z);
+      $("#depth").hidden = false;
+      $("#depth meter").value = z;
+    } else release();
   }
   pinch = next;
   $("#status").textContent = source === "hand" ? "GRABBED" : "HAND TRACKING";

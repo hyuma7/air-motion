@@ -8,7 +8,7 @@
     "dev": "node prepare.js && vite",
     "build": "node prepare.js && vite build && node pack.js",
     "offline": "npm run build && node pack.js --offline",
-    "test": "node vr-physics.test.mjs && npm run offline && node test.mjs && node test-vr.mjs",
+    "test": "node vr-physics.test.mjs && node test-depth.mjs && npm run offline && node test.mjs && node test-vr.mjs",
     "preview": "vite preview"
   },
   "type": "module",

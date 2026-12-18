@@ -34,7 +34,7 @@ Open the [playground](https://hyuma7.github.io/air-motion/) inside a headset bro
 3. Keep your wrist visible. With your thumb and index finger apart, guide the mint cursor over the sphere. Pinch to grab it.
 4. Move sideways and open your fingers mid-swing. Press **G** to bring everything down to the floor.
 
-The scene uses 3D collisions. In desktop mode, your hand moves objects on a plane at their current depth. The interface is currently in Japanese.
+The scene uses 3D collisions. While pinching, bring your palm toward the webcam to pull the shape closer or move it away to push it back. The depth meter shows its position. Each grab starts from the current depth. This estimates relative movement from palm size, so keep your wrist visible and palm angle steady. Mouse drags stay at the current depth. The interface is currently in Japanese.
 
 ## Controls
 
@@ -50,7 +50,7 @@ Enter one command at a time in **Control Deck**. The scene holds up to 12 object
 
 ## 日本語ガイド
 
-MacのChromeで[デモを開く](https://hyuma7.github.io/air-motion/)と、インストールなしで遊べます。右上の「カメラを開始」を押し、案内を確認してカメラを許可してください。親指と人差し指を開いて物体に光の輪を合わせ、つまんで移動。手を振りながら指を離すと投げられます。重力は **G**、リセットは **R** です。
+MacのChromeで[デモを開く](https://hyuma7.github.io/air-motion/)と、インストールなしで遊べます。右上の「カメラを開始」を押し、案内を確認してカメラを許可してください。親指と人差し指を開いて物体に光の輪を合わせ、つまんで移動。手首まで映し、手の向きを保ったままカメラに近づけると手前へ、遠ざけると奥へ移動します。奥行きはつかんだ瞬間の手のひらの大きさを基準にした推定です。手を振りながら指を離すと投げられます。重力は **G**、リセットは **R** です。
 
 Skydiveで試す指示例（実機未検証）
 

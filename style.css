@@ -255,3 +255,20 @@ body {
 aside p {
   font-size: 12px;
 }
+
+#depth {
+  font-size: 12px;
+  color: #8cffe7;
+  background: #081526e6;
+  padding: 7px 10px;
+  border-radius: 10px;
+  width: max-content;
+}
+#depth meter {
+  vertical-align: middle;
+  width: 98px;
+  margin: 0 4px;
+}
+#depth meter::-webkit-meter-optimum-value {
+  background: #70f7da;
+}
