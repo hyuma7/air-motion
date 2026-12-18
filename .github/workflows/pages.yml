@@ -2,7 +2,7 @@
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'LICENSE', 'demo.png']
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node vr-physics.test.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

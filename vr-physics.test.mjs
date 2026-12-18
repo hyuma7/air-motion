@@ -75,3 +75,29 @@ assert.equal(sphere.grip, null);
 console.log(
   "Passed: independent hands, depth, rotation, throw, return, controller and tracking loss",
 );
+
+room.reset();
+frame.session.visibilityState = "visible";
+frame.session.inputSources = [left, right];
+const head = new T.Vector3();
+frame.getViewerPose = () => ({
+  transform: { position: head, orientation: new T.Quaternion() },
+});
+for (const hand of [left, right])
+  for (const j of hand.hand.values()) j.base.set(0.7, 0, -0.2);
+gap = 0.06;
+tick();
+head.x = 0.4;
+gap = 0.01;
+for (let i = 0; i < 75; i++) tick();
+const stage = cube.mesh.parent;
+assert.equal(stage.position.x, 0);
+gap = 0.06;
+tick();
+gap = 0.01;
+for (let i = 0; i < 105; i++) tick();
+assert.equal(stage.position.x, 0.4);
+head.x = 0.7;
+for (let i = 0; i < 120; i++) tick();
+assert.equal(stage.position.x, 0.4);
+console.log("Passed: cancel, recenter and prevent repeated resets");

@@ -1,6 +1,8 @@
 {
   "name": "air-motion",
   "version": "0.1.0",
+  "license": "MIT",
+  "author": "Hyuma Hattori",
   "description": "A webcam-controlled 3D physics playground",
   "scripts": {
     "dev": "node prepare.js && vite",

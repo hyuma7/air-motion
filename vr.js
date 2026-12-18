@@ -115,7 +115,24 @@ export function createSpace(geometries, environment) {
   let anchored = false,
     inverse = new T.Quaternion(),
     last = 0;
+
+  const progress = new T.Mesh(
+    new T.RingGeometry(0.018, 0.021, 72),
+    new T.MeshBasicMaterial({
+      color: 0x70f7da,
+      depthTest: false,
+      transparent: true,
+    }),
+  );
+  progress.renderOrder = 6;
+  scene.add(progress);
+  let elapsed = 0,
+    latched = false;
   function reset() {
+    elapsed = 0;
+    latched = false;
+    progress.visible = false;
+
     anchored = false;
     last = 0;
     hands.clear();
@@ -243,6 +260,30 @@ export function createSpace(geometries, environment) {
     interact(key, p, q, closed, dt);
     return true;
   }
+
+  function recenter(viewer, dt) {
+    const bothClosed = hands.size === 2 && [...hands.values()].every(Boolean);
+    if (!bothClosed) latched = false;
+    progress.visible =
+      bothClosed && !latched && !items.some((item) => item.grip);
+    if (!progress.visible) {
+      elapsed = 0;
+      return;
+    }
+    elapsed += dt;
+    progress.quaternion.copy(viewer.transform.orientation);
+    progress.position
+      .set(0, -0.07, -0.5)
+      .applyQuaternion(progress.quaternion)
+      .add(viewer.transform.position);
+    progress.geometry.setDrawRange(0, 6 * Math.floor((72 * elapsed) / 1.2));
+    if (elapsed >= 1.2) {
+      reset();
+      latched = true;
+      markers.count = 0;
+      bones.setDrawRange(0, 0);
+    }
+  }
   function update(frame, space, now) {
     const viewer = frame.getViewerPose(space);
     if (viewer && !anchored) {
@@ -294,6 +335,7 @@ export function createSpace(geometries, environment) {
           b.force.copy(diff.multiplyScalar(13).addScaledVector(b.velocity, -6));
       }
     }
+    recenter(viewer, dt);
     world.step(1 / 90, dt, 5);
     for (const { mesh, body } of items) {
       mesh.position.copy(body.position);
