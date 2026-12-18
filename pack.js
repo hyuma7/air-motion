@@ -31,3 +31,4 @@ if (process.argv.includes("--offline")) {
       ),
   );
 }
+fs.copyFileSync("demo.png", "dist/demo.png");
