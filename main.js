@@ -1,3 +1,4 @@
+import { installVR } from "./vr.js";
 import * as T from "three";
 import * as C from "cannon-es";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -69,6 +70,7 @@ for (let i = 0; i < 6; i++) {
 world.defaultContactMaterial.restitution = 0.64;
 let width;
 function resize() {
+  if (renderer.xr.isPresenting) return;
   const w = area.clientWidth,
     h = area.clientHeight;
   width = Math.max(5.4, (w / h) * 5);
@@ -462,7 +464,18 @@ function track(now) {
   $("#status").textContent = source === "hand" ? "GRABBED" : "HAND TRACKING";
 }
 let last = 0;
-renderer.setAnimationLoop((now) => {
+const renderVR = installVR(
+  renderer,
+  geometries,
+  scene.environment,
+  () => {
+    release(false);
+    stop();
+  },
+  resize,
+);
+renderer.setAnimationLoop((now, frame) => {
+  if (frame && renderer.xr.isPresenting) return renderVR(frame, now);
   try {
     track(now);
   } catch (e) {

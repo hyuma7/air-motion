@@ -6,7 +6,7 @@
     "dev": "node prepare.js && vite",
     "build": "node prepare.js && vite build && node pack.js",
     "offline": "npm run build && node pack.js --offline",
-    "test": "npm run offline && node test.mjs",
+    "test": "node vr-physics.test.mjs && npm run offline && node test.mjs && node test-vr.mjs",
     "preview": "vite preview"
   },
   "type": "module",
@@ -16,6 +16,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "iwer": "^2.9.2",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "vite": "^8.4.4",

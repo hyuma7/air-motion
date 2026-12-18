@@ -1,16 +1,29 @@
-﻿<div align="center">
+<div align="center">
 
 # AirMotion
 
 **Pinch a shape. Flick your wrist. Watch it bounce.**
 
-A 3D physics playground controlled by one hand and a webcam.
+A 3D physics playground for WebXR headsets and webcams.
 
 [**Launch AirMotion ↗**](https://hyuma7.github.io/air-motion/) · [日本語ガイド](#日本語ガイド) · [Run locally](#run-locally)
 
 ![AirMotion in zero gravity with a lavender cube, coral sphere and mint ring](demo.png)
 
 </div>
+
+## Immersive VR
+
+Open the [playground](https://hyuma7.github.io/air-motion/) inside a headset browser with immersive WebXR and select **VRで入る**. Look straight ahead when entering. The six objects start within arm's reach in a separate zero-gravity scene. Desktop camera capture stops when entering VR.
+
+- With WebXR hand tracking enabled, bring your thumb and index finger close to a shape until it lights up. Pinch to hold, move in any direction, rotate your wrist and release to throw. Each hand can hold a different shape.
+- With tracked controllers, move the mint dot onto a shape and hold the trigger or grip button.
+- Distant objects drift back automatically. Use the headset menu to exit. Re-enter to recenter the scene.
+- Tested with simulated input and IWER's Quest 3 emulator. Physical headset testing is still pending.
+
+### VRで遊ぶ
+
+ヘッドセットのブラウザで[デモ](https://hyuma7.github.io/air-motion/)を開き、正面を向いて **VRで入る** を押します。通常のカメラ起動は不要です。ハンドトラッキングを有効にし、物体が光るまで指先を近づけます。親指と人差し指でつまみ、前後に動かしたり手首をひねったりしてみてください。左右で別々の物体を持てます。投げた物体は遠くへ行くと戻ります。コントローラーではトリガーかグリップでつかめます。
 
 ## First throw
 
@@ -19,7 +32,7 @@ A 3D physics playground controlled by one hand and a webcam.
 3. Keep your wrist visible. With your thumb and index finger apart, guide the mint cursor over the sphere. Pinch to grab it.
 4. Move sideways and open your fingers mid-swing. Press **G** to bring everything down to the floor.
 
-The scene uses 3D collisions. Your hand moves objects on a plane at their current depth. The interface is currently in Japanese.
+The scene uses 3D collisions. In desktop mode, your hand moves objects on a plane at their current depth. The interface is currently in Japanese.
 
 ## Controls
 
@@ -58,6 +71,6 @@ npm run dev
 
 - `npm run build` generates the web demo in `dist/`. Use `npm run preview` to serve it locally.
 - `npm run offline` also creates a standalone `dist/AirMotion.html` with the tracking model embedded. The first build needs network access.
-- `npm test` runs a Chrome smoke test with a simulated webcam. Real hand tracking still needs a live camera check.
+- `npm test` checks VR physics, then runs Chrome with a simulated webcam and an emulated headset. Real hand tracking still needs a live camera check.
 
 Built with [Three.js](https://threejs.org/), [cannon-es](https://github.com/pmndrs/cannon-es) and [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js).

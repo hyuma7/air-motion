@@ -77,8 +77,13 @@ input {
 button:hover {
   background: #ffffff14;
 }
-#cam {
+#vr {
   margin-left: auto;
+  border: 1px solid #70f7da80;
+  color: #70f7da;
+  padding: 11px 18px;
+}
+#cam {
   background: #70f7da;
   color: #092523;
   font-weight: 650;
